@@ -1,0 +1,37 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /Users/tetiana_semen/kvyt-tests/.venv/bin/python
+cachedir: .pytest_cache
+rootdir: /Users/tetiana_semen/kvyt-tests
+plugins: anyio-4.16.0
+collecting ... collected 3 items
+
+tests/test_booking.py::test_purchase_one_seat FAILED                     [ 33%]
+tests/test_booking.py::test_booking_conflict PASSED                      [ 66%]
+tests/test_booking.py::test_cannot_cancel_foreign_booking PASSED         [100%]
+
+=================================== FAILURES ===================================
+____________________________ test_purchase_one_seat ____________________________
+
+    def test_purchase_one_seat():
+      client = new_user()
+      booking_id = None
+      try:
+        # Подія → сеанс → вільне місце
+        session_id, seat = find_free_seat(client)
+    
+        # Бронь
+        r = client.post(
+            "/bookings", json={"session_id": session_id, "seat_ids": [seat["id"]]}
+        )
+        if r.status_code == 201:
+          booking_id = r.json()["id"]
+        assert r.status_code == 201
+        booking = r.json()
+        assert booking["status"] == "HELD"
+>       assert booking["total_uah"] == seat["price_uah"]
+E       assert 600 == 900
+
+tests/test_booking.py:20: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_booking.py::test_purchase_one_seat - assert 600 == 900
+========================= 1 failed, 2 passed in 3.23s ==========================
